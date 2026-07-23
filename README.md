@@ -13,6 +13,7 @@
 | Security/CISO | `security-ciso` | `security/ciso/` | セキュリティ戦略、統制、クラウドセキュリティ、SOC/IR、経営報告 |
 | Security/pentester | `security-pentester` | `security/pentester/` | 許可済み Web/API/cloud pentest、報告、再テスト |
 | SWE | `swe` | `swe/` | 設計、実装、レビュー、テスト、Agent Skills / harness 開発 |
+| SWE | `subagent-delegation` | `swe/subagent-delegation/` | サブエージェントへの作業委譲、指示文の書き方、検収、差し戻し |
 
 ## Installation
 
@@ -122,4 +123,5 @@ security/
 swe/
   SKILL.md
   references/
+  subagent-delegation/
 ```
