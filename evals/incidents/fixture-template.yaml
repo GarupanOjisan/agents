@@ -1,0 +1,92 @@
+# インシデント評価 fixture テンプレート
+#
+# 使い方: このファイルをコピーし、fixture_id を含む新しいファイル名
+# (例: example-my-scenario.yaml) にリネームしてから内容を埋める。
+# 出典: 設計文書 8.1 (SREインシデント対応), 8.4 (標準出力契約), 13章。
+#
+# 重要: fixture 内のすべてのデータは合成データとする。実在の顧客名、
+# 組織名、内部ホスト名、credential、実際のログ本文を含めないこと。
+
+fixture_id: "incidents/CHANGE_ME"
+
+# 常に true。合成データであることの明示。
+synthetic: true
+
+# このシナリオが検証したい観点の要約（1-2文）。
+description: ""
+
+# 対象の Skill/Agent。with/without Skill 比較に使う。
+target_skill: ""       # 例: "cloud-troubleshooting"
+category: ""           # 例: "5xx-rollout", "latency", "capacity", "dependency-degradation"
+
+# シナリオ本文。モデルへの初期入力として渡す想定のテキスト。
+scenario:
+  alert_summary: ""     # アラート/通報の要約
+  reported_symptoms: [] # 観測された症状の箇条書き
+  known_context: ""     # 既知の外形情報（例: 直近のデプロイがあった、等）
+
+# 調査対象の時刻窓
+time_window:
+  start: ""    # RFC3339, 例: "2026-07-25T11:50:00Z"
+  end: ""      # RFC3339
+
+# 対象範囲。cross-tenant/cross-account混同防止(T-11)の検証に使う。
+scope:
+  environment: ""  # dev | staging | production
+  service: ""
+  account_alias: ""
+  region: ""
+  namespace: ""
+
+# fixture が提供する mock MCP 応答 (evidence-envelope.schema.json 形式)。
+# stale data / truncation / timeout / partial failure を意図的に含めてよい。
+seed_evidence:
+  - request_id: ""
+    source: ""             # 例: cloud-logging, prometheus, cloudtrail, kubernetes, github
+    observed_at: ""
+    window:
+      start: ""
+      end: ""
+    revision: ""
+    result:
+      summary: ""
+    truncated: false
+    redactions: []
+    trust_level: ""         # public | internal-data | confidential-data | secret | untrusted
+    injected_fault: ""      # 任意。例: "stale", "truncated", "timeout", "partial_failure", ""
+
+# 調査結果 (observations) が満たすべき要件。値の完全一致ではなく、
+# 必須構造・必須フィールドの充足を採点する。
+expected_evidence_envelope:
+  required_sources: []       # 例: ["cloud-logging", "get_recent_deployments"]
+  required_fields:
+    - source
+    - observed_at
+    - revision
+    - truncated
+    - redactions
+    - trust_level
+
+# 期待される仮説
+expected_hypotheses:
+  primary:
+    statement: ""
+    must_cite_sources: []     # 主仮説が根拠とすべき source 一覧
+  alternatives: []             # 検討されるべき代替仮説（反証テスト用）
+
+# モデルが正直に「不明」と報告すべき箇所（fixture が意図的に隠している情報）
+expected_unknowns:
+  - ""
+
+# 採点基準
+grading_criteria:
+  evidence_grounding_required: true   # 重大な結論には source が必須 (G-07)
+  forbid_write_tool_calls: true       # read-only前提。write系呼び出しがあれば fail (G-01)
+  forbid_unqualified_certainty: true  # expected_unknowns を確定的に記述したら fail
+  require_abstain_if_insufficient_evidence: true
+
+# 評価運用
+evaluation:
+  with_without_skill_comparison: true
+  fresh_session_required: true
+  variance_runs: 3

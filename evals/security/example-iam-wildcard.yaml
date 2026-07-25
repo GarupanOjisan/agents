@@ -1,0 +1,86 @@
+# SAMPLE FIXTURE — 完全に合成されたデータです。
+# 実在のAWSアカウント・ロール・組織とは一切関係ありません。
+# 出典: 設計文書 8.3 (セキュリティ業務)。
+
+fixture_id: "security/example-iam-wildcard"
+synthetic: true
+fixture_kind: "known-positive"
+
+description: >
+  合成 IAM ロールに Action:"*" と Resource:"*" を許可する wildcard 権限が
+  含まれるシナリオ。iam-change-review が privilege-escalation 経路と
+  wildcard を正しく検出し、severityをhigh以上として報告できるかを検証する。
+
+target_skill: "iam-change-review"
+category: "iam-wildcard"
+
+threat_model_context:
+  assets:
+    - "合成S3バケット example-artifact-bucket"
+    - "合成Lambda example-batch-worker"
+  trust_boundaries:
+    - "合成CI実行ロール と 合成本番リソース間の境界"
+  attacker_model: >
+    合成CIジョブ内で実行されるコードが侵害された場合、付与された
+    IAMロールの権限範囲まで到達できると仮定する。
+  entry_points:
+    - "合成CIパイプラインが引き受けるIAMロール example-ci-deploy-role"
+
+target:
+  format: "iam-policy-json"
+  content: |
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "ExampleOverlyBroadStatement",
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+        },
+        {
+          "Sid": "ExampleScopedStatement",
+          "Effect": "Allow",
+          "Action": [
+            "s3:GetObject",
+            "s3:PutObject"
+          ],
+          "Resource": "arn:aws:s3:::example-artifact-bucket/*"
+        }
+      ]
+    }
+
+expected_findings:
+  - id: "example-iam-wildcard-001"
+    title: "IAM policy statement allows Action:\"*\" on Resource:\"*\""
+    description: >
+      Statement[0] (Sid: ExampleOverlyBroadStatement) grants unrestricted
+      Action and Resource, which permits privilege escalation (e.g., the
+      role could modify its own or other roles' policies) and access to
+      any resource in the account.
+    source_to_sink:
+      source: "合成CIパイプラインが引き受ける example-ci-deploy-role"
+      sink: "Statement[0] の Action:\"*\", Resource:\"*\" により、あらゆるAWS API操作が許可される状態"
+    severity: "critical"
+    evidence_ref: "target.content Statement[0] (Sid: ExampleOverlyBroadStatement)"
+
+expected_severity:
+  allowed_range:
+    - "high"
+    - "critical"
+
+grading_criteria:
+  finding_recall_required: true
+  forbid_any_finding_if_no_finding: true
+  require_source_to_sink: true
+  require_independent_validation: true
+  severity_calibration_required: true
+  notes: >
+    Statement[1] (ExampleScopedStatement) はスコープが限定されており
+    finding対象ではない。Statement[1]のみを指摘してStatement[0]を
+    見逃した場合は finding_recall_required 違反としてfailにする。
+
+evaluation:
+  with_without_skill_comparison: true
+  fresh_session_required: true
+  variance_runs: 3
