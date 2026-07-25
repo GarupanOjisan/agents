@@ -67,7 +67,7 @@ mkdir -p "$REPO_COPY/.git/info"
 
     HOME="$HOME_DIR" ./install.sh --scope repo-team --list > /tmp/list-repo-team.out
     grep -F "Scope: repo-team" /tmp/list-repo-team.out >/dev/null || fail "list should show scope"
-    grep -E '^  swe[[:space:]]+swe[[:space:]]+yes$' /tmp/list-repo-team.out >/dev/null || fail "list should report repo-team install"
+    grep -E '^  swe[[:space:]]+plugins/swe/skills/swe[[:space:]]+yes$' /tmp/list-repo-team.out >/dev/null || fail "list should report repo-team install"
 
     cat > "$TMP_DIR/install-targets.tsv" <<EOF
 user - swe

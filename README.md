@@ -6,14 +6,14 @@
 
 | Category | Skill name | Path | Purpose |
 |---|---|---|---|
-| SRE | `sre` | `sre/` | SLO、インシデント、GCP/GKE/Spanner、Redis Cloud、MySQL、Cloudflare edge、運用改善 |
-| SRE | `cloud-troubleshooting` | `sre/cloud-troubleshooting/` | GCP/AWS サービス障害、5xx、レイテンシ、タイムアウト、DNS、IAM/auth、quota、deploy regression の症状別調査 |
-| SRE | `redis-ops` | `sre/redis-ops/` | Redis 設計・運用・移行・トラブルシュート |
-| SRE | `mysql-ops` | `sre/mysql-ops/` | MySQL / Cloud SQL / RDS / Aurora の運用・性能・バックアップ・障害対応 |
-| Security/CISO | `security-ciso` | `security/ciso/` | セキュリティ戦略、統制、クラウドセキュリティ、SOC/IR、経営報告 |
-| Security/pentester | `security-pentester` | `security/pentester/` | 許可済み Web/API/cloud pentest、報告、再テスト |
-| SWE | `swe` | `swe/` | 設計、実装、レビュー、テスト、Agent Skills / harness 開発 |
-| SWE | `subagent-delegation` | `swe/subagent-delegation/` | サブエージェントへの作業委譲、指示文の書き方、検収、差し戻し |
+| SRE | `sre` | `plugins/sre-observe/skills/sre/` | SLO、インシデント、GCP/GKE/Spanner、Redis Cloud、MySQL、Cloudflare edge、運用改善 |
+| SRE | `cloud-troubleshooting` | `plugins/sre-observe/skills/cloud-troubleshooting/` | GCP/AWS サービス障害、5xx、レイテンシ、タイムアウト、DNS、IAM/auth、quota、deploy regression の症状別調査 |
+| SRE | `redis-ops` | `plugins/sre-observe/skills/redis-ops/` | Redis 設計・運用・移行・トラブルシュート |
+| SRE | `mysql-ops` | `plugins/sre-observe/skills/mysql-ops/` | MySQL / Cloud SQL / RDS / Aurora の運用・性能・バックアップ・障害対応 |
+| Security/CISO | `security-ciso` | `plugins/security-review/skills/ciso/` | セキュリティ戦略、統制、クラウドセキュリティ、SOC/IR、経営報告 |
+| Security/pentester | `security-pentester` | `plugins/security-review/skills/pentester/` | 許可済み Web/API/cloud pentest、報告、再テスト |
+| SWE | `swe` | `plugins/swe/skills/swe/` | 設計、実装、レビュー、テスト、Agent Skills / harness 開発 |
+| SWE | `subagent-delegation` | `plugins/swe/skills/subagent-delegation/` | サブエージェントへの作業委譲、指示文の書き方、検収、差し戻し |
 
 ## Installation
 
@@ -100,28 +100,54 @@ Google Developer Knowledge MCP は Developer Knowledge API キーが必要です
 
 | Source | Incorporated into |
 |---|---|
-| Anthropic public Agent Skills / Claude Code skill-development patterns | `swe/references/agent-skill-development.md`, `swe/references/testing.md` |
-| Google public Agent Skills, Google Cloud troubleshooting docs, and Google Cloud Well-Architected Framework | `sre/cloud-troubleshooting/`, `sre/references/google-cloud-waf-reliability.md`, `sre/references/google-cloud-network-observability.md`, `security/ciso/references/cloud-security-governance.md` |
-| AWS Well-Architected, CloudWatch, ALB, and operational runbook docs | `sre/cloud-troubleshooting/`, `sre/references/amazon-aws.md` |
-| Google Developer Knowledge MCP / AWS Knowledge MCP Server | `install-cloud-docs-mcp.sh`, `sre/references/cloud-docs-mcp.md` |
-| MySQL / Google Cloud SQL / AWS RDS / Aurora official docs | `sre/mysql-ops/` |
-| Cloudflare Agents / Workers / Zero Trust / WAF docs | `sre/references/cloudflare-edge-ops.md`, `security/ciso/references/cloud-security-governance.md`, `security/pentester/references/cloud-pentest.md` |
-| OWASP / NIST / CIS / MITRE public frameworks | `security/ciso/references/ciso-program.md`, `security/pentester/references/web-api-pentest.md`, existing SOC references |
+| Anthropic public Agent Skills / Claude Code skill-development patterns | `plugins/swe/skills/swe/references/agent-skill-development.md`, `plugins/swe/skills/swe/references/testing.md` |
+| Google public Agent Skills, Google Cloud troubleshooting docs, and Google Cloud Well-Architected Framework | `plugins/sre-observe/skills/cloud-troubleshooting/`, `plugins/sre-observe/skills/sre/references/google-cloud-waf-reliability.md`, `plugins/sre-observe/skills/sre/references/google-cloud-network-observability.md`, `plugins/security-review/skills/ciso/references/cloud-security-governance.md` |
+| AWS Well-Architected, CloudWatch, ALB, and operational runbook docs | `plugins/sre-observe/skills/cloud-troubleshooting/`, `plugins/sre-observe/skills/sre/references/amazon-aws.md` |
+| Google Developer Knowledge MCP / AWS Knowledge MCP Server | `install-cloud-docs-mcp.sh`, `plugins/sre-observe/skills/sre/references/cloud-docs-mcp.md` |
+| MySQL / Google Cloud SQL / AWS RDS / Aurora official docs | `plugins/sre-observe/skills/mysql-ops/` |
+| Cloudflare Agents / Workers / Zero Trust / WAF docs | `plugins/sre-observe/skills/sre/references/cloudflare-edge-ops.md`, `plugins/security-review/skills/ciso/references/cloud-security-governance.md`, `plugins/security-review/skills/pentester/references/cloud-pentest.md` |
+| OWASP / NIST / CIS / MITRE public frameworks | `plugins/security-review/skills/ciso/references/ciso-program.md`, `plugins/security-review/skills/pentester/references/web-api-pentest.md`, existing SOC references |
 
 ## Layout
 
+ops-ai-harness レイアウト(設計文書第12章)への移行後の構成です。`plugins/` 以外は他エージェントが並行作成中のため、現時点では未整備のものを含みます(予定)。
+
 ```text
-sre/
-  SKILL.md
-  cloud-troubleshooting/
-  references/
-  redis-ops/
-  mysql-ops/
-security/
-  ciso/
-  pentester/
-swe/
-  SKILL.md
-  references/
-  subagent-delegation/
+plugins/
+  sre-observe/
+    .claude-plugin/plugin.json
+    skills/
+      sre/
+        SKILL.md
+        references/
+        proposals/
+      cloud-troubleshooting/
+      redis-ops/
+      mysql-ops/
+  sre-operate/
+    .claude-plugin/plugin.json
+    README.md            # terraform-plan-review 予定、create-change-pr は Phase 4 まで実装しない
+    skills/              # 現時点では空
+  security-review/
+    .claude-plugin/plugin.json
+    skills/
+      ciso/
+      pentester/
+  swe/
+    .claude-plugin/plugin.json
+    skills/
+      swe/
+        SKILL.md
+        references/
+      subagent-delegation/
+managed/    # 予定
+mcp/        # 予定
+policies/   # 予定
+runbooks/   # 予定
+evals/      # 予定
+tests/
+  install_scope.sh
+docs/
+  specs/
+  architecture/  # 予定
 ```
