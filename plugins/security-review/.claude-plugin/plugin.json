@@ -1,0 +1,5 @@
+{
+  "name": "security-review",
+  "version": "0.1.0",
+  "description": "CISOとペネトレーションテストなど、セキュリティレビュー系のスキルをまとめたプラグイン。"
+}

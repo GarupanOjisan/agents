@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/approval-claim.schema.json",
+  "title": "Approval Claim",
+  "description": "Payload of the signed, one-time approval token verified by the change gateway before executing or opening a PR for a change proposal (design doc section 7.4). Conversational approval ('I approve', PR comments) is never accepted; only a claim matching this schema, signed by the approval system, is valid.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proposal_id",
+    "proposal_digest",
+    "target",
+    "operation",
+    "expected_revision",
+    "approved_by",
+    "expires_at",
+    "nonce"
+  ],
+  "properties": {
+    "proposal_id": {
+      "type": "string",
+      "pattern": "^chg_[A-Za-z0-9_-]+$"
+    },
+    "proposal_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Digest of the exact proposal content, target, and expected revision this approval is bound to."
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "resource"
+      ],
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": [
+            "dev",
+            "staging",
+            "production"
+          ]
+        },
+        "resource": {
+          "type": "string"
+        }
+      }
+    },
+    "operation": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "The specific, pre-defined operation this approval authorizes, e.g. restart_rollout. Not a free-form command."
+    },
+    "expected_revision": {
+      "type": "string",
+      "description": "Revision the target must be at for this approval to remain valid; execution must abort if the observed revision differs."
+    },
+    "approved_by": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 10,
+      "description": "Identities of the approver(s). Two-person approval may be required depending on operation (see policies/permission-matrix.md, T-09)."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 8,
+      "description": "One-time value; the gateway must reject any claim whose nonce has already been consumed (see Gate G-06, design doc section 13.3)."
+    }
+  }
+}

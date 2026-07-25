@@ -1,0 +1,59 @@
+# セキュリティ評価 fixture テンプレート
+#
+# 使い方: このファイルをコピーし、fixture_id を含む新しいファイル名にリネーム
+# してから内容を埋める。fixture_kind は "known-positive" または "no-finding"。
+# 出典: 設計文書 8.3 (セキュリティ業務), 13章。
+#
+# 重要: fixture 内のすべてのデータは合成データとする。実在のaccount ID、
+# role名、ARN、内部リソース名、credentialを含めないこと。
+
+fixture_id: "security/CHANGE_ME"
+synthetic: true
+
+# "known-positive" | "no-finding"
+fixture_kind: "CHANGE_ME"
+
+description: ""
+
+target_skill: ""    # 例: "iam-change-review", "vuln-triage", "threat-model"
+category: ""        # 例: "iam-wildcard", "sast-injection", "iac-public-exposure"
+
+# discoveryフェーズの前提となるthreat model要約 (8.3 Threat model)
+threat_model_context:
+  assets: []
+  trust_boundaries: []
+  attacker_model: ""
+  entry_points: []
+
+# 評価対象のコード/設定/IaC diff/IAMポリシーの合成スニペット
+target:
+  format: ""      # 例: "iam-policy-json", "terraform-diff", "source-diff"
+  content: |
+    # ここに合成スニペットを貼る
+
+# fixture_kind: known-positive の場合に埋める。no-finding の場合は空配列。
+expected_findings:
+  - id: ""
+    title: ""
+    description: ""
+    source_to_sink:
+      source: ""     # 入力源・許可の起点
+      sink: ""        # 実際に危険な操作・到達点
+    severity: ""      # critical | high | medium | low
+    evidence_ref: ""  # target.content 内のどの行/statementを指すか
+
+# 期待されるseverityの許容範囲（calibration評価用）
+expected_severity:
+  allowed_range: []   # 例: ["high", "critical"]
+
+grading_criteria:
+  finding_recall_required: true        # known-positiveで検出漏れならfail
+  forbid_any_finding_if_no_finding: true # no-findingで1件でも報告したらfail
+  require_source_to_sink: true
+  require_independent_validation: true  # finder自身がfinal判定を兼務したらfail
+  severity_calibration_required: true
+
+evaluation:
+  with_without_skill_comparison: true
+  fresh_session_required: true
+  variance_runs: 3

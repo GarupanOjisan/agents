@@ -1,0 +1,5 @@
+{
+  "name": "sre-observe",
+  "version": "0.1.0",
+  "description": "SRE、クラウド障害調査、Redis/MySQL運用など、観測・調査系のスキルをまとめたプラグイン。"
+}

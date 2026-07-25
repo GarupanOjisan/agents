@@ -1,0 +1,57 @@
+{
+  "name": "get_recent_deployments",
+  "description": "List recent deployments/releases for a repository mapped to a specific service, via a read-only GitHub/CD API. Read-only.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.org/schemas/get_recent_deployments.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "environment",
+      "repository",
+      "service",
+      "start",
+      "end",
+      "max_results"
+    ],
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ]
+      },
+      "repository": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+        "description": "Must resolve through the server-side repository-to-service mapping; arbitrary repositories are rejected even if the pattern matches."
+      },
+      "service": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,63}$"
+      },
+      "start": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "end": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "max_results": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  "serverSideValidation": [
+    "repository-to-service mapping validated server-side; repositories outside the mapping table are rejected",
+    "time window bound enforced (start/end required, upper bound on span independent of client input)",
+    "result count capped at max_results regardless of requested value",
+    "read-only GitHub/CD API scope only; no workflow dispatch, merge, or deploy capability is exposed",
+    "timeout, rate limit, pagination, audit logging of every call"
+  ]
+}

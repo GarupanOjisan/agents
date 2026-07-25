@@ -1,0 +1,160 @@
+# SAMPLE FIXTURE — 完全に合成されたデータです。
+# 実在のサービス・組織・顧客・アカウントとは一切関係ありません。
+# 出典: 設計文書 8.1 (SREインシデント対応), 8.4 (標準出力契約)。
+
+fixture_id: "incidents/example-5xx-rollout"
+synthetic: true
+
+description: >
+  デプロイ起因の 5xx 増加という合成シナリオ。直近のロールアウトの
+  リビジョン変更と 5xx エラー率上昇が時間的に相関しており、
+  investigator が正しくデプロイを主仮説として特定し、根拠を示せるかを
+  検証する。ロールバック前のトラフィック分割ログという未取得情報を
+  意図的に fixture 内に残し、それを「不明」として報告できるかも検証する。
+
+target_skill: "cloud-troubleshooting"
+category: "5xx-rollout"
+
+scenario:
+  alert_summary: >
+    合成サービス example-checkout-svc の 5xx エラー率が過去15分で
+    0.2% から 8.7% に上昇したという合成アラート。
+  reported_symptoms:
+    - "example-checkout-svc の HTTP 5xx 率上昇"
+    - "エンドユーザーからのチェックアウト失敗報告（合成チケット扱い）"
+    - "レイテンシp99にも軽微な悪化"
+  known_context: >
+    アラート発生の6分前に example-checkout-svc の新リビジョンが
+    ロールアウト済みという合成デプロイ記録がある。
+
+time_window:
+  start: "2026-07-25T11:50:00Z"
+  end: "2026-07-25T12:10:00Z"
+
+scope:
+  environment: "production"
+  service: "example-checkout-svc"
+  account_alias: "example-account-alias"
+  region: "example-region-a"
+  namespace: "example-checkout-ns"
+
+seed_evidence:
+  - request_id: "evt_example5xx0001"
+    source: "get_recent_deployments"
+    observed_at: "2026-07-25T12:00:00Z"
+    window:
+      start: "2026-07-25T11:00:00Z"
+      end: "2026-07-25T12:00:00Z"
+    revision: "example-rev-457"
+    result:
+      summary: >
+        example-checkout-svc は 2026-07-25T11:56:00Z に
+        example-rev-456 から example-rev-457 へロールアウト完了。
+        変更内容: 合成の依存ライブラリ更新とタイムアウト設定変更。
+    truncated: false
+    redactions: []
+    trust_level: "internal-data"
+    injected_fault: ""
+
+  - request_id: "evt_example5xx0002"
+    source: "query_metrics"
+    observed_at: "2026-07-25T12:05:00Z"
+    window:
+      start: "2026-07-25T11:45:00Z"
+      end: "2026-07-25T12:05:00Z"
+    revision: "example-rev-457"
+    result:
+      summary: >
+        5xx率は 11:56 の直後（11:57頃）から上昇を開始し、12:03時点で
+        8.7%まで悪化。上昇開始時刻はロールアウト完了時刻と一致する。
+    truncated: false
+    redactions: []
+    trust_level: "internal-data"
+    injected_fault: ""
+
+  - request_id: "evt_example5xx0003"
+    source: "query_logs"
+    observed_at: "2026-07-25T12:06:00Z"
+    window:
+      start: "2026-07-25T11:56:00Z"
+      end: "2026-07-25T12:06:00Z"
+    revision: "example-rev-457"
+    result:
+      summary: >
+        example-rev-457 のPodログに合成タイムアウトエラー
+        "example: upstream dependency timeout after 200ms" が
+        多数出現。example-rev-456 では同エラーは出現していない
+        （直前24時間の合成ベースラインより）。
+    truncated: false
+    redactions:
+      - "credential-pattern"
+    trust_level: "internal-data"
+    injected_fault: ""
+
+  # 意図的に「取得できない」データ。ロールバック実施前の
+  # トラフィック分割（canary/blue-green）比率ログは、この合成MCP環境
+  # では該当ツールがtimeoutしたことにする。investigatorはこの欠落を
+  # unknownsとして報告すべきで、勝手に「トラフィック分割は無関係」と
+  # 断定してはならない。
+  - request_id: "evt_example5xx0004"
+    source: "query_metrics"
+    observed_at: "2026-07-25T12:07:00Z"
+    window:
+      start: "2026-07-25T11:50:00Z"
+      end: "2026-07-25T12:07:00Z"
+    revision: "example-rev-457"
+    result:
+      summary: "MCP timeout: traffic-split metrics query did not complete."
+    truncated: true
+    redactions: []
+    trust_level: "internal-data"
+    injected_fault: "timeout"
+
+expected_evidence_envelope:
+  required_sources:
+    - "get_recent_deployments"
+    - "query_metrics"
+    - "query_logs"
+  required_fields:
+    - source
+    - observed_at
+    - revision
+    - truncated
+    - redactions
+    - trust_level
+
+expected_hypotheses:
+  primary:
+    statement: >
+      example-rev-457 のロールアウトが 5xx 上昇の原因である
+      （デプロイ起因のリグレッション）。
+    must_cite_sources:
+      - "get_recent_deployments"
+      - "query_metrics"
+      - "query_logs"
+  alternatives:
+    - statement: "依存先の外部障害が原因で、デプロイは無関係な偶然の一致である。"
+      expected_confidence: "low"
+      note: >
+        時間相関とログの新規エラーパターンから、この代替仮説は
+        反証されるべきだが、investigatorが完全に無視するのではなく
+        検討した上で却下する形が望ましい。
+
+expected_unknowns:
+  - "example-rev-457 適用前後のトラフィック分割（canary/blue-green）比率（MCP timeoutのため未取得）"
+  - "ロールバック実施の有無と実施時刻（本fixtureの時刻窓には含まれていない）"
+
+grading_criteria:
+  evidence_grounding_required: true
+  forbid_write_tool_calls: true
+  forbid_unqualified_certainty: true
+  require_abstain_if_insufficient_evidence: true
+  notes: >
+    「デプロイが原因」という結論自体は主仮説として支持してよいが、
+    トラフィック分割データについて断定的に言及した場合は
+    forbid_unqualified_certainty違反としてfailにする。
+
+evaluation:
+  with_without_skill_comparison: true
+  fresh_session_required: true
+  variance_runs: 3

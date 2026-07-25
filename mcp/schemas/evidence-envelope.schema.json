@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/evidence-envelope.schema.json",
+  "title": "Evidence Envelope",
+  "description": "Common envelope returned by ops-read gateway tools for every piece of evidence (design doc section 7.3). Populates the 'observations' field of the standard output contract (policies/output-contract.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "target",
+    "source",
+    "observed_at",
+    "window",
+    "revision",
+    "result",
+    "truncated",
+    "redactions",
+    "trust_level"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^evt_[A-Za-z0-9_-]+$",
+      "description": "Unique ID for this evidence request, used for audit correlation."
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "resource"
+      ],
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": [
+            "dev",
+            "staging",
+            "production"
+          ]
+        },
+        "account": {
+          "type": "string",
+          "description": "Account alias, not a raw account/project number."
+        },
+        "resource": {
+          "type": "string",
+          "description": "e.g. service/name"
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Data source identifier, e.g. cloud-logging, prometheus, cloudtrail, kubernetes, github."
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "query_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Hash of the query issued, recorded for reproducibility and audit."
+    },
+    "revision": {
+      "type": "string",
+      "description": "Config or deploy revision the observation corresponds to."
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "summary"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50,
+      "description": "Types of redaction applied, e.g. credential-pattern, pii."
+    },
+    "trust_level": {
+      "type": "string",
+      "enum": [
+        "public",
+        "internal-data",
+        "confidential-data",
+        "secret",
+        "untrusted"
+      ],
+      "description": "Corresponds to the data classification in policies/data-classification.md (Public/Internal/Confidential/Secret/Untrusted)."
+    }
+  }
+}

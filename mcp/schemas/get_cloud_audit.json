@@ -1,0 +1,70 @@
+{
+  "name": "get_cloud_audit",
+  "description": "Query cloud audit events (e.g. CloudTrail / Cloud Audit Logs) via a read-only audit role. Read-only.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.org/schemas/get_cloud_audit.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "environment",
+      "provider",
+      "account",
+      "region",
+      "start",
+      "end",
+      "max_events"
+    ],
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ]
+      },
+      "provider": {
+        "type": "string",
+        "enum": [
+          "aws",
+          "gcp"
+        ]
+      },
+      "account": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "description": "Account alias, not a raw account/project number, to avoid leaking sensitive identifiers into free-text logs."
+      },
+      "region": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,63}$"
+      },
+      "start": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "end": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "event_name": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "max_events": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  "serverSideValidation": [
+    "account/region restricted to the caller's authorized scope, independent of client input",
+    "queries executed under a read-only audit role, never a write-capable role",
+    "end-start upper bound enforced",
+    "event count capped at max_events regardless of requested value",
+    "redaction of principal ARNs/emails and request parameters that may contain credentials or PII",
+    "timeout, rate limit, pagination, audit logging of every call"
+  ]
+}

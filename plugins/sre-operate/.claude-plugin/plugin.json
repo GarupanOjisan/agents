@@ -1,0 +1,5 @@
+{
+  "name": "sre-operate",
+  "version": "0.1.0",
+  "description": "Terraformプラン確認や変更PR作成など、変更系のSRE運用スキルを収録するプラグイン。"
+}
