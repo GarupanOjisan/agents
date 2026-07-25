@@ -10,8 +10,11 @@
 | SRE | `cloud-troubleshooting` | `plugins/sre-observe/skills/cloud-troubleshooting/` | GCP/AWS サービス障害、5xx、レイテンシ、タイムアウト、DNS、IAM/auth、quota、deploy regression の症状別調査 |
 | SRE | `redis-ops` | `plugins/sre-observe/skills/redis-ops/` | Redis 設計・運用・移行・トラブルシュート |
 | SRE | `mysql-ops` | `plugins/sre-observe/skills/mysql-ops/` | MySQL / Cloud SQL / RDS / Aurora の運用・性能・バックアップ・障害対応 |
+| SRE | `postmortem-draft` | `plugins/sre-observe/skills/postmortem-draft/` | ブレイムレスなポストモーテム下書き作成(timeline、impact、root cause、contributing factors、action items) |
+| SRE/Operate | `terraform-plan-review` | `plugins/sre-operate/skills/terraform-plan-review/` | Terraform plan / IaC 差分の意味的レビュー(destroy/replace、公開範囲、IAM/RBAC、Secret、rollout、SLO 影響) |
 | Security/CISO | `security-ciso` | `plugins/security-review/skills/ciso/` | セキュリティ戦略、統制、クラウドセキュリティ、SOC/IR、経営報告 |
 | Security/pentester | `security-pentester` | `plugins/security-review/skills/pentester/` | 許可済み Web/API/cloud pentest、報告、再テスト |
+| Security/IAM | `iam-change-review` | `plugins/security-review/skills/iam-change-review/` | AWS/GCP IAM 変更レビュー(権限昇格経路、wildcard、cross-account trust、条件弱化) |
 | SWE | `swe` | `plugins/swe/skills/swe/` | 設計、実装、レビュー、テスト、Agent Skills / harness 開発 |
 | SWE | `subagent-delegation` | `plugins/swe/skills/subagent-delegation/` | サブエージェントへの作業委譲、指示文の書き方、検収、差し戻し |
 

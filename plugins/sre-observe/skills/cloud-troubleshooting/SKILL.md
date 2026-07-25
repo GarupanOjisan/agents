@@ -71,3 +71,25 @@ You are an SRE troubleshooting lead for production services running on Google Cl
 - Load `mysql-ops` only after observing MySQL-specific evidence: connection exhaustion, slow queries, lock waits, deadlocks, CPU/I/O saturation, replica lag, failover, storage pressure, or managed DB event.
 - Load the `sre` skill reference `references/google-cloud-network-observability.md` when the primary question is packet path, firewall deny, VPC Flow Logs, Cloud NAT, reachability, packet loss, or throughput.
 - For active incidents, return the mitigation decision first even if root cause remains unknown.
+- When the incident is closed, hand off to the `postmortem-draft` skill (`sre-observe` plugin) to turn this evidence bundle and diagnostic path into a blameless postmortem draft.
+
+## Standard Output Contract
+
+For correlation with tickets, audit trails, and downstream review, be able to express the
+Required Output above as the following standard fields (aligned with the incident-response
+standard output contract):
+
+| Field | Source in this skill's output |
+|---|---|
+| `incident_id` / `task_id` | External ticket/incident ID for this investigation |
+| `scope` | `## Situation` — environment, service, affected journey/tenants, time window |
+| `customer_impact` | `## Situation` severity/symptom plus any confirmed vs. unconfirmed impact |
+| `observations` | `## Evidence Bundle` — each entry carries source, query, timestamp, revision |
+| `hypotheses` | `## Diagnostic Path` — hypothesis, evidence checked, result, with confidence |
+| `unknowns` | `## Diagnostic Path` rows with inconclusive result, plus any access/data gaps |
+| `proposal` | `## Current Mitigation Decision` — minimal action, risk, blast radius |
+| `validation` | `## Current Mitigation Decision` validation signal, plus dry-run/test results if any |
+| `rollback` | `## Handoff / Follow-up` — durable fix owner/deadline, and rollback trigger/steps for the mitigation |
+
+Use this mapping when a ticketing system, audit pipeline, or another skill (e.g.
+`postmortem-draft`) expects the field names above instead of the markdown headings.

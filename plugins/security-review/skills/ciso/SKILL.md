@@ -121,6 +121,28 @@ description: Security/CISO カテゴリの統合ハーネス。セキュリテ�
 1. [Owner] [Action] [Deadline]
 ```
 
+## Threat-Model 起点のフェーズ分離ワークフロー
+
+architecture review、vulnerability triage、security posture 評価など発見(finding)を伴う相談では、
+以下のフェーズを分離して進める。同一 agent/session が発見・検証・最終判定を兼任しない
+(finder/validator 分離)。fresh session への一方向引き渡しを基本とする。
+
+| Phase | 内容 | 担当 | 成果物 |
+|---|---|---|---|
+| 1. Threat model | architecture、trust boundary、asset、attacker、entry point を整理する | このセッション | THREAT_MODEL.md 相当の構造化メモ |
+| 2. Discovery | threat model に基づき候補 finding を広く探索する。speculative な finding も許容する | finder | candidate findings リスト |
+| 3. Validation | finder とは別の視点・可能なら別セッションで source-to-sink、到達可能性、exploitability を確認する | validator (finder と兼務しない) | verified / rejected + 根拠 |
+| 4. Triage | dedup、severity、confidence、business impact を付与する | このセッション | ranked backlog |
+| 5. Patch proposal | 1 finding に対し 1 patch。テストと既存挙動の保持を含める | remediation 提案者 | patch artifact (適用はしない) |
+
+- Discovery で finder が自身の finding を過大評価しやすい(validation bias)ため、Validation は
+  finder が使ったのと同じ思い込みを引き継がないよう、独立した確認手順・可能ならクリーンな
+  fresh context で行う。
+- 各 finding には根拠 (該当コード/設定箇所、diff、ログ、再現手順) を必須とし、根拠のない
+  finding は candidate のまま Triage へ進めない。
+- Patch proposal は実装コードの修正のみを対象とし、production への適用・merge・deploy は
+  maintainer/security owner のレビューと既存 CI/CD に委ねる。
+
 ## リファレンス
 
 | ファイル | 内容 |
