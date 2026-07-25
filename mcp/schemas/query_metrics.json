@@ -1,0 +1,63 @@
+{
+  "name": "query_metrics",
+  "description": "Query bounded metrics (Prometheus/Grafana/Datadog) for incident investigation. Read-only.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.org/schemas/query_metrics.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "environment",
+      "service",
+      "start",
+      "end",
+      "metric",
+      "max_series"
+    ],
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ]
+      },
+      "service": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,63}$"
+      },
+      "start": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "end": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "metric": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "Must resolve to an entry in the server-side query allowlist; not a free-form PromQL/query string."
+      },
+      "step_seconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3600
+      },
+      "max_series": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+      }
+    }
+  },
+  "serverSideValidation": [
+    "service scoped to caller's read-only entitlement",
+    "metric name checked against a server-side query allowlist (no arbitrary PromQL/DQL passthrough)",
+    "end-start upper bound and step_seconds lower bound enforced independently of client input",
+    "series count capped at max_series regardless of requested value",
+    "timeout, rate limit, pagination",
+    "audit logging of every call including resolved query"
+  ]
+}

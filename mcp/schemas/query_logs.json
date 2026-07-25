@@ -1,0 +1,60 @@
+{
+  "name": "query_logs",
+  "description": "Query bounded, redacted logs for incident investigation. Read-only.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.org/schemas/query_logs.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "environment",
+      "service",
+      "start",
+      "end",
+      "max_rows"
+    ],
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ]
+      },
+      "service": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,63}$"
+      },
+      "start": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "end": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "query": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "max_rows": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  "serverSideValidation": [
+    "end-start upper bound enforced independently of client input",
+    "service-to-tenant mapping check",
+    "query allowlist",
+    "timeout",
+    "rate limit",
+    "pagination",
+    "redaction of credential/PII patterns",
+    "query hash recorded for audit",
+    "audit logging of every call",
+    "denial of private/metadata endpoint targets"
+  ]
+}

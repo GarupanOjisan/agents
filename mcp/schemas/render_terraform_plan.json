@@ -1,0 +1,61 @@
+{
+  "name": "render_terraform_plan",
+  "description": "Render a speculative Terraform plan (backend disabled) for semantic review. Never reads or mutates live remote state. Read-only.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.org/schemas/render_terraform_plan.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "environment",
+      "repository",
+      "working_directory",
+      "base_revision",
+      "speculative"
+    ],
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ]
+      },
+      "repository": {
+        "type": "string",
+        "enum": [
+          "org/infra-repo"
+        ]
+      },
+      "working_directory": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_./-]{1,200}$"
+      },
+      "base_revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$"
+      },
+      "var_file": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "speculative": {
+        "const": true,
+        "description": "This tool only ever runs with a disabled/local backend (terraform init -backend=false or an equivalent speculative plan). Non-speculative, state-mutating plans are out of scope for this tool."
+      },
+      "max_output_bytes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2000000
+      }
+    }
+  },
+  "serverSideValidation": [
+    "backend forced to disabled/local regardless of repository configuration; remote state is never read or written by this tool",
+    "output redacted for values marked sensitive and for patterns resembling credentials/state secrets before returning to the model",
+    "output truncated at max_output_bytes with truncated=true recorded in the evidence envelope",
+    "repository restricted to an explicit allowlist (enum), never a wildcard",
+    "timeout, rate limit, audit logging of every call"
+  ]
+}

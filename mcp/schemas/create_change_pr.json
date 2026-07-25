@@ -1,0 +1,52 @@
+{
+  "name": "create_change_pr",
+  "description": "Create a pull request from an approved proposal. Does not merge or deploy.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.org/schemas/create_change_pr.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "repository",
+      "base_revision",
+      "proposal_id",
+      "proposal_digest",
+      "branch",
+      "title"
+    ],
+    "properties": {
+      "repository": {
+        "type": "string",
+        "enum": [
+          "org/infra-repo"
+        ]
+      },
+      "base_revision": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$"
+      },
+      "proposal_id": {
+        "type": "string"
+      },
+      "proposal_digest": {
+        "type": "string",
+        "pattern": "^sha256:"
+      },
+      "branch": {
+        "type": "string",
+        "pattern": "^ai-change/[a-z0-9-]+$"
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      }
+    }
+  },
+  "serverSideValidation": [
+    "approval claim signature and binding verified before PR creation (see mcp/schemas/approval-claim.schema.json)",
+    "proposal_digest matches the digest recorded at approval time",
+    "repository restricted to an explicit allowlist (enum), never a wildcard",
+    "branch namespace restricted to ai-change/*",
+    "no merge or deploy capability is exposed by this tool"
+  ]
+}

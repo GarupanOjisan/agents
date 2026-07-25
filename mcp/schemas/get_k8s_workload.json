@@ -1,0 +1,69 @@
+{
+  "name": "get_k8s_workload",
+  "description": "Read the status and spec of a single Kubernetes workload object via a viewer-scoped RBAC role. Secret and ConfigMap resource kinds are excluded. Read-only.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.org/schemas/get_k8s_workload.json",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "environment",
+      "cluster",
+      "namespace",
+      "kind",
+      "name"
+    ],
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "staging",
+          "production"
+        ]
+      },
+      "cluster": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]{1,63}$"
+      },
+      "namespace": {
+        "type": "string",
+        "enum": [
+          "REPLACE_WITH_ALLOWED_NAMESPACE"
+        ],
+        "description": "Closed enum of namespaces this environment's viewer role may access. Populate from the actual namespace allowlist before deployment; never accept a free-form namespace string."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "Deployment",
+          "StatefulSet",
+          "DaemonSet",
+          "ReplicaSet",
+          "Pod",
+          "Service",
+          "Ingress",
+          "HorizontalPodAutoscaler",
+          "PodDisruptionBudget"
+        ],
+        "description": "Secret and ConfigMap are intentionally excluded from this enum; they must never be retrievable through this tool."
+      },
+      "name": {
+        "type": "string",
+        "pattern": "^[a-z0-9]([-a-z0-9]{0,251}[a-z0-9])?$"
+      },
+      "max_related_events": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100
+      }
+    }
+  },
+  "serverSideValidation": [
+    "server enforces the viewer-only Kubernetes RBAC role regardless of client-declared scope",
+    "namespace restricted to a server-maintained allowlist for the target cluster/environment",
+    "Secret and ConfigMap object kinds are rejected even if requested, at the API server and gateway layer",
+    "field/annotation redaction for any embedded credential-shaped values",
+    "timeout, rate limit, audit logging of every call"
+  ]
+}
